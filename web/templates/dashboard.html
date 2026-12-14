@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Industrial Energy Modbus Platform | Industrial IoT Monitoring &amp; Analytics</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #182b3b;
+      background: #f1f5f8;
+      --navy: #102538;
+      --teal: #087f75;
+      --muted: #627587;
+      --line: #dce5eb;
+      --surface: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: #f1f5f8; }
+    a { color: inherit; }
+    .site-header { padding: 18px clamp(18px, 4vw, 56px); color: #f5f9fc; background: var(--navy); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 250px; }
+    .brand-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; color: #eafffb; background: var(--teal); font-weight: 800; letter-spacing: .04em; }
+    .brand-name { margin: 0; font-size: 23px; letter-spacing: -.03em; }
+    .brand-tagline { margin: 3px 0 0; color: #b8c9d5; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+    nav a, .button { color: #f5f9fc; text-decoration: none; border: 1px solid #476176; border-radius: 7px; padding: 8px 11px; background: #18364c; font-size: 13px; }
+    nav a:hover, .button:hover { background: #24516a; }
+    main.dashboard { max-width: 1440px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 52px) 48px; }
+    .page-heading, .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .page-heading { margin-bottom: 20px; }
+    .eyebrow, .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+    .eyebrow { margin: 0 0 5px; color: var(--teal); }
+    h1, h2, h3, p { margin-top: 0; }
+    .page-heading h2 { margin: 0 0 5px; font-size: clamp(23px, 3vw, 30px); }
+    .page-heading p:last-child { margin: 0; color: var(--muted); }
+    .panel { margin-top: 18px; padding: clamp(17px, 2.5vw, 25px); background: var(--surface); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 5px 18px rgba(16, 37, 56, .045); }
+    .section-heading { margin-bottom: 16px; }
+    .section-heading h2 { margin: 0 0 4px; font-size: 19px; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+    .metrics-grid, .health-grid, .meter-grid, .trend-grid, .form-grid { display: grid; gap: 13px; }
+    .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+    .metric-card, .health-item, .reading-card, .trend-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .metric-card .label, .reading-card .label { display: block; margin-bottom: 9px; }
+    .metric-value { font-size: clamp(21px, 2.4vw, 28px); font-weight: 750; letter-spacing: -.03em; }
+    .metric-unit { margin-left: 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
+    .status-badge { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+    .status-badge.online, .status-badge.normal { color: #086247; background: #e4f6ed; }
+    .status-badge.degraded, .status-badge.warning { color: #885700; background: #fff3d4; }
+    .status-badge.offline, .status-badge.critical, .status-badge.active { color: #9b2828; background: #fde9e8; }
+    .status-badge.info { color: #1c5571; background: #e6f4fb; }
+    .health-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .health-item .label { display: block; margin-bottom: 7px; }
+    .health-item strong { display: block; overflow-wrap: anywhere; font-size: 15px; }
+    .health-message { margin: 14px 0 0; padding: 12px 14px; border-radius: 8px; font-size: 14px; }
+    .health-message.ok { color: #14583e; background: #e9f7ef; }
+    .health-message.error { color: #812626; background: #fff0ef; border-left: 4px solid #c44242; }
+    .meter-grid { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+    .reading-card strong { font-size: 18px; }
+    .trend-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+    .trend-card .label { display: block; margin-bottom: 8px; }
+    .trend { width: 100%; height: 120px; background: #f8fafb; border: 1px solid var(--line); border-radius: 7px; }
+    .window-links, .section-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .window-links { margin: 0 0 14px; }
+    .window-links a, .section-actions a { color: var(--navy); background: #f5f8fa; border-color: var(--line); }
+    .window-links a.active { color: #fff; background: var(--teal); border-color: var(--teal); }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+    tbody tr:hover { background: #f7fafb; }
+    .alarm-summary { margin-bottom: 14px; padding: 13px 15px; border-radius: 9px; }
+    .alarm-summary.clear { color: #14583e; background: #e9f7ef; }
+    .alarm-summary.alert { color: #812626; background: #fff0ef; }
+    .alarm-summary strong { display: block; margin-bottom: 3px; }
+    .alarm-summary p { margin: 0; font-size: 13px; }
+    .form-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: end; }
+    .form-grid label { display: block; color: var(--muted); font-size: 13px; font-weight: 650; }
+    input { display: block; width: 100%; margin-top: 6px; padding: 10px 11px; color: #182b3b; background: #fff; border: 1px solid #bdcbd5; border-radius: 7px; font: inherit; }
+    input:focus { outline: 3px solid rgba(8, 127, 117, .16); border-color: var(--teal); }
+    button.button { color: #fff; background: var(--teal); border-color: var(--teal); font: inherit; font-weight: 700; cursor: pointer; }
+    .empty-state { padding: 18px 10px; color: var(--muted); text-align: center; }
+    .footnote { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+    @media (max-width: 900px) {
+      .site-header { align-items: flex-start; flex-direction: column; }
+      nav { justify-content: flex-start; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .site-header { padding: 16px; }
+      .brand { min-width: 0; }
+      .brand-tagline { max-width: 250px; line-height: 1.4; }
+      nav a { padding: 7px 9px; }
+      main.dashboard { padding: 20px 12px 34px; }
+      .metrics-grid, .health-grid, .meter-grid, .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .metric-card, .health-item, .reading-card { padding: 12px; }
+      .metric-value { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  {% macro line_chart(field, low, high, color) -%}
+  <svg class="trend" viewBox="0 0 600 120" preserveAspectRatio="none">
+    {% for row in readings %}
+      {% if loop.index0 > 0 %}
+      {% set prev = readings[loop.index0 - 1] %}
+      {% set prev_value = prev[field] or 0 %}
+      {% set row_value = row[field] or 0 %}
+      {% set prev_y = 110 - (((prev_value - low) / (high - low)) * 95) %}
+      {% set row_y = 110 - (((row_value - low) / (high - low)) * 95) %}
+      <line x1="{{ (loop.index0 - 1) * 600 / (readings|length if readings|length > 1 else 1) }}" y1="{{ 15 if prev_y < 15 else 110 if prev_y > 110 else prev_y }}" x2="{{ loop.index0 * 600 / (readings|length if readings|length > 1 else 1) }}" y2="{{ 15 if row_y < 15 else 110 if row_y > 110 else row_y }}" stroke="{{ color }}" stroke-width="2" />
+      {% endif %}
+    {% endfor %}
+  </svg>
+  {%- endmacro %}
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">IE</div>
+      <div>
+        <h1 class="brand-name">Industrial Energy Modbus Platform</h1>
+        <p class="brand-tagline">Industrial IoT Monitoring &amp; Analytics System</p>
+      </div>
+    </div>
+    <nav aria-label="Dashboard sections">
+      <a href="#overview">Overview</a><a href="#health">System health</a><a href="#live">Readings</a><a href="#trends">Trends</a><a href="#alarms">Alarms</a><a href="#config">Configuration</a><a href="#registers">Register map</a><a href="/docs">API docs</a>
+    </nav>
+  </header>
+  <main class="dashboard">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Operations dashboard</p>
+        <h2>Meter overview</h2>
+        <p>Live status and electrical measurements from the configured Modbus TCP meter.</p>
+      </div>
+      <a class="button" href="/docs">Open API documentation</a>
+    </div>
+
+    <section id="overview" class="metrics-grid" aria-label="Latest meter measurements">
+      <article class="metric-card"><span class="label">Connection</span><div class="metric-value"><span class="status-badge {{ status.connection_status|lower }}">{{ status.connection_status }}</span></div></article>
+      <article class="metric-card"><span class="label">Average voltage</span><div class="metric-value">{{ "%.1f"|format(latest.voltage_avg or 0) }}<span class="metric-unit">V</span></div></article>
+      <article class="metric-card"><span class="label">Average current</span><div class="metric-value">{{ "%.1f"|format(latest.current_avg or 0) }}<span class="metric-unit">A</span></div></article>
+      <article class="metric-card"><span class="label">Active power</span><div class="metric-value">{{ "%.1f"|format(latest.active_power_kw or 0) }}<span class="metric-unit">kW</span></div></article>
+      <article class="metric-card"><span class="label">Power factor</span><div class="metric-value">{{ "%.3f"|format(latest.power_factor_total or 0) }}</div></article>
+      <article class="metric-card"><span class="label">Frequency</span><div class="metric-value">{{ "%.2f"|format(latest.frequency or 0) }}<span class="metric-unit">Hz</span></div></article>
+      <article class="metric-card"><span class="label">Imported energy</span><div class="metric-value">{{ "%.1f"|format(latest.energy_import_kwh or 0) }}<span class="metric-unit">kWh</span></div></article>
+      <article class="metric-card"><span class="label">Alarm state</span><div class="metric-value"><span class="status-badge {{ 'active' if alarms else 'normal' }}">{{ "ACTIVE" if alarms else "NORMAL" }}</span></div></article>
+    </section>
+
+    <section id="health" class="panel">
+      <div class="section-heading">
+        <div><h2>System health</h2><p>Connection details and polling diagnostics</p></div>
+        <span class="status-badge {{ status.connection_status|lower }}">{{ status.connection_status }}</span>
+      </div>
+      <div class="health-grid">
+        <div class="health-item"><span class="label">Last successful poll</span><strong>{{ status.last_successful_communication or "No successful poll yet" }}</strong></div>
+        <div class="health-item"><span class="label">Modbus host / IP</span><strong>{{ status.device.host }}</strong></div>
+        <div class="health-item"><span class="label">TCP port</span><strong>{{ status.device.port }}</strong></div>
+        <div class="health-item"><span class="label">Unit ID</span><strong>{{ status.device.unit_id }}</strong></div>
+        <div class="health-item"><span class="label">Polling interval</span><strong>{{ status.device.poll_interval }} s</strong></div>
+        <div class="health-item"><span class="label">Successful polls</span><strong>{{ status.successful_polls }}</strong></div>
+        <div class="health-item"><span class="label">Failed polls</span><strong>{{ status.failed_polls }}</strong></div>
+        <div class="health-item"><span class="label">Latest response time</span><strong>{{ status.poll_latency_ms }} ms</strong></div>
+        <div class="health-item"><span class="label">Average response time</span><strong>{{ status.average_response_time_ms }} ms</strong></div>
+        <div class="health-item"><span class="label">Register decode errors</span><strong>{{ status.register_decode_errors }}</strong></div>
+        <div class="health-item"><span class="label">Application version</span><strong>{{ status.application_version }}</strong></div>
+      </div>
+      {% if status.last_exception %}
+      <p class="health-message error" role="alert"><strong>Latest communication issue:</strong> {{ status.last_exception }}</p>
+      {% else %}
+      <p class="health-message ok" role="status">No recent communication errors.</p>
+      {% endif %}
+    </section>
+
+    <section id="live" class="panel">
+      <div class="section-heading"><div><h2>Live meter readings</h2><p>Latest decoded three-phase electrical values</p></div></div>
+      <div class="meter-grid">
+        <div class="reading-card"><span class="label">L1 to neutral</span><strong>{{ "%.2f"|format(latest.voltage_l1n or 0) }} V</strong></div>
+        <div class="reading-card"><span class="label">L2 to neutral</span><strong>{{ "%.2f"|format(latest.voltage_l2n or 0) }} V</strong></div>
+        <div class="reading-card"><span class="label">L3 to neutral</span><strong>{{ "%.2f"|format(latest.voltage_l3n or 0) }} V</strong></div>
+        <div class="reading-card"><span class="label">L1 to L2</span><strong>{{ "%.2f"|format(latest.voltage_l1l2 or 0) }} V</strong></div>
+        <div class="reading-card"><span class="label">L2 to L3</span><strong>{{ "%.2f"|format(latest.voltage_l2l3 or 0) }} V</strong></div>
+        <div class="reading-card"><span class="label">L3 to L1</span><strong>{{ "%.2f"|format(latest.voltage_l3l1 or 0) }} V</strong></div>
+        <div class="reading-card"><span class="label">Phase A current</span><strong>{{ "%.2f"|format(latest.current_a or 0) }} A</strong></div>
+        <div class="reading-card"><span class="label">Phase B current</span><strong>{{ "%.2f"|format(latest.current_b or 0) }} A</strong></div>
+        <div class="reading-card"><span class="label">Phase C current</span><strong>{{ "%.2f"|format(latest.current_c or 0) }} A</strong></div>
+        <div class="reading-card"><span class="label">Neutral current</span><strong>{{ "%.2f"|format(latest.neutral_current or 0) }} A</strong></div>
+        <div class="reading-card"><span class="label">Reactive power</span><strong>{{ "%.2f"|format(latest.reactive_power_kvar or 0) }} kvar</strong></div>
+        <div class="reading-card"><span class="label">Apparent power</span><strong>{{ "%.2f"|format(latest.apparent_power_kva or 0) }} kVA</strong></div>
+      </div>
+    </section>
+
+    <section id="trends" class="panel">
+      <div class="section-heading"><div><h2>Reading trends</h2><p>Historical samples stored in the local SQLite database</p></div></div>
+      <div class="window-links">
+        <a class="button {{ 'active' if window == '5m' else '' }}" href="/?window=5m#trends">Last 5 minutes</a>
+        <a class="button {{ 'active' if window == '30m' else '' }}" href="/?window=30m#trends">Last 30 minutes</a>
+        <a class="button {{ 'active' if window == '1h' else '' }}" href="/?window=1h#trends">Last hour</a>
+      </div>
+      <div class="trend-grid">
+        <div class="trend-card"><div class="label">Voltage</div>{{ line_chart('voltage_avg', 570, 635, '#4fd37b') }}</div>
+        <div class="trend-card"><div class="label">Current</div>{{ line_chart('current_avg', 0, 950, '#72a7ff') }}</div>
+        <div class="trend-card"><div class="label">kW</div>{{ line_chart('active_power_kw', 0, 900, '#45d18e') }}</div>
+        <div class="trend-card"><div class="label">kvar</div>{{ line_chart('reactive_power_kvar', 0, 350, '#f2b84b') }}</div>
+        <div class="trend-card"><div class="label">kVA</div>{{ line_chart('apparent_power_kva', 0, 1000, '#d7cf7a') }}</div>
+        <div class="trend-card"><div class="label">Power Factor</div>{{ line_chart('power_factor_total', 0.82, 1.0, '#d986f3') }}</div>
+        <div class="trend-card"><div class="label">Frequency</div>{{ line_chart('frequency', 59.7, 60.3, '#69d2d0') }}</div>
+        <div class="trend-card"><div class="label">Energy</div>{{ line_chart('energy_import_kwh', (latest.energy_import_kwh or 12000) - 5, (latest.energy_import_kwh or 12000) + 5, '#ffffff') }}</div>
+      </div>
+      <div class="section-heading">
+        <p class="footnote">The service polls every {{ status.device.poll_interval }} seconds. Reload this page to view the newest sample.</p>
+        <div class="section-actions"><a class="button" href="/export/readings.csv">Download CSV history</a></div>
+      </div>
+    </section>
+
+    <section id="alarms" class="panel">
+      <div class="section-heading"><div><h2>Alarm monitor</h2><p>Active conditions and recent alarm history</p></div></div>
+      <div class="alarm-summary {{ 'alert' if alarms else 'clear' }}">
+        <strong>{{ alarms|length }} active alarm{{ '' if alarms|length == 1 else 's' }}</strong>
+        <p>{% if alarms %}Review the measurements below and follow your site's operating procedure.{% else %}All configured alarm checks are currently within their limits.{% endif %}</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Time (UTC)</th><th>Severity</th><th>Alarm</th><th>Measurement</th><th>Current value</th><th>Threshold</th><th>State</th></tr></thead>
+          <tbody>
+          {% for alarm in alarm_history %}
+            <tr>
+              <td>{{ alarm.timestamp }}</td>
+              <td><span class="status-badge {{ alarm.severity|lower }}">{{ alarm.severity }}</span></td>
+              <td>{{ alarm.name }}</td>
+              <td>{{ alarm.measurement }}</td>
+              <td>{{ alarm.current_value }}</td>
+              <td>{{ alarm.threshold }}</td>
+              <td>{{ alarm.status }}</td>
+            </tr>
+          {% else %}
+            <tr><td class="empty-state" colspan="7">No alarm events have been recorded.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="config" class="panel">
+      <div class="section-heading"><div><h2>Device configuration</h2><p>Current Modbus TCP meter settings</p></div></div>
+      <form method="post" action="/configuration" class="form-grid">
+        {% set d = status.device %}
+        <label>Meter name<input name="device_name" value="{{ d.device_name }}" required></label>
+        <label>Modbus host / IP<input name="host" value="{{ d.host }}" required></label>
+        <label>TCP port<input name="port" type="number" min="1" max="65535" step="1" value="{{ d.port }}" required></label>
+        <label>Unit ID<input name="unit_id" type="number" min="1" max="247" step="1" value="{{ d.unit_id }}" required></label>
+        <label>Polling interval (seconds)<input name="poll_interval" type="number" min="0.25" step="0.25" value="{{ d.poll_interval }}" required></label>
+        <label>Timeout (seconds)<input name="timeout" type="number" min="0.01" step="0.1" value="{{ d.timeout }}" required></label>
+        <label>Nominal voltage<input name="nominal_voltage" type="number" min="0.01" step="0.1" value="{{ d.nominal_voltage }}" required></label>
+        <label>CT primary rating<input name="ct_primary_rating" type="number" min="1" step="1" value="{{ d.ct_primary_rating }}" required></label>
+        <label>CT secondary rating<input name="ct_secondary_rating" type="number" min="1" step="1" value="{{ d.ct_secondary_rating }}" required></label>
+        <label>PT ratio<input name="pt_ratio" type="number" min="0.01" step="0.01" value="{{ d.pt_ratio }}" required></label>
+        <button class="button" type="submit">Validate configuration</button>
+      </form>
+    </section>
+
+    <section id="registers" class="panel">
+      <div class="section-heading"><div><h2>Modbus register map</h2><p>Configured read-only holding registers</p></div></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Address</th><th>Name</th><th>Type</th><th>Scale</th><th>Unit</th><th>Description</th></tr></thead>
+          <tbody>
+          {% for register in registers %}
+            <tr><td>{{ register.address }}</td><td>{{ register.name }}</td><td>{{ register.type }}</td><td>{{ register.scale }}</td><td>{{ register.unit }}</td><td>{{ register.description }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer style="padding: 1rem 2rem; text-align: center; color: #64748b;">
+    Created by Ankit Tiwari · Last updated 2026-12-14 21:39:49 IST
+  </footer>
+</body>
+</html>
